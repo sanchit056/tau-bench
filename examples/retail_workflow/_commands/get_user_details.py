@@ -16,10 +16,7 @@ class Signature:
             default="NOT_FOUND",
             description="The user ID to get details for",
             pattern=r"^([a-z]+_[a-z]+_\d+|NOT_FOUND)$",
-            examples=["sara_doe_496"],
-            json_schema_extra={
-                "available_from": ["find_user_id_by_email", "find_user_id_by_name_zip"]
-            }
+            examples=["sara_doe_496"]
         )
 
         model_config = ConfigDict(arbitrary_types_allowed=True, validate_assignment=True)

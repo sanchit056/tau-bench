@@ -15,10 +15,17 @@ class ExchangeDeliveredOrderItems(Tool):
         new_item_ids: List[str],
         payment_method_id: str,
     ) -> str:
+        print(f"      [EXCHANGE TOOL] Called with:")
+        print(f"        order_id: {order_id}")
+        print(f"        item_ids: {item_ids}")
+        print(f"        new_item_ids: {new_item_ids}")
+        print(f"        payment_method_id: {payment_method_id}")
+
         products, orders, users = data["products"], data["orders"], data["users"]
 
         # check order exists and is delivered
         if order_id not in orders:
+            print(f"      [EXCHANGE TOOL] Order {order_id} NOT FOUND in orders dict!")
             return "Error: order not found"
         order = orders[order_id]
         if order["status"] != "delivered":
@@ -64,11 +71,14 @@ class ExchangeDeliveredOrderItems(Tool):
             )
 
         # modify the order
+        print(f"      [EXCHANGE TOOL] SUCCESS! Modifying order {order_id}")
+        print(f"        Old status: {order['status']}")
         order["status"] = "exchange requested"
         order["exchange_items"] = sorted(item_ids)
         order["exchange_new_items"] = sorted(new_item_ids)
         order["exchange_payment_method_id"] = payment_method_id
         order["exchange_price_difference"] = diff_price
+        print(f"        New status: {order['status']}")
 
         return json.dumps(order)
 

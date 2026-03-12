@@ -1,0 +1,36 @@
+{
+  "planner.predict": {
+    "traces": [],
+    "train": [],
+    "demos": [],
+    "signature": {
+      "instructions": "Carefully review the user_query and generate a next steps sequence based only on available commands.\nWalk the graph of commands based on the 'available_from' hints to build the most appropriate command sequence.\nAvoid specifying 'ask user' because 9 times out of 10, you can find the information via available commands.",
+      "fields": [
+        {
+          "prefix": "User Query:",
+          "description": "${user_query}"
+        },
+        {
+          "prefix": "Available Commands:",
+          "description": "${available_commands}"
+        },
+        {
+          "prefix": "Reasoning: Let's think step by step in order to",
+          "description": "${reasoning}"
+        },
+        {
+          "prefix": "Next Steps:",
+          "description": "task descriptions as short sentences"
+        }
+      ]
+    },
+    "lm": null
+  },
+  "metadata": {
+    "dependency_versions": {
+      "python": "3.11",
+      "dspy": "3.0.3",
+      "cloudpickle": "3.1"
+    }
+  }
+}

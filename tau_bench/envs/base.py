@@ -99,11 +99,14 @@ class Env(object):
             done = "###STOP###" in observation
         elif action.name in self.tools_map:
             try:
+                print(f"    [ENV STEP] Calling {action.name} with: {action.kwargs}")
                 observation = self.tools_map[action.name].invoke(
                     data=self.data, **action.kwargs
                 )
+                print(f"    [ENV STEP] Result: {observation[:100]}...")
             except Exception as e:
                 observation = f"Error: {e}"
+                print(f"    [ENV STEP] Exception: {e}")
             info.source = action.name
             if action.name in self.terminate_tools:
                 done = True
@@ -123,6 +126,15 @@ class Env(object):
 
     def calculate_reward(self) -> RewardResult:
         data_hash = self.get_data_hash()
+        print(f"\n{'='*80}")
+        print(f"DEBUG calculate_reward() - Task {self.task_index}")
+        print(f"{'='*80}")
+        print(f"Agent DB hash BEFORE GT replay: {data_hash}")
+        print(f"Agent executed {len(self.actions)} actions:")
+        for i, action in enumerate(self.actions):
+            if action.name != RESPOND_ACTION_NAME:
+                print(f"  {i+1}. {action.name}: {action.kwargs}")
+
         reward = 1.0
         actions = [
             action for action in self.task.actions if action.name != RESPOND_ACTION_NAME
@@ -130,11 +142,17 @@ class Env(object):
 
         # Check if the database changes are correct. If they are not correct, then we set the reward to 0.
         # TODO: cache gt_data_hash in tasks.py (low priority)
+        print(f"\nResetting DB and replaying {len(self.task.actions)} ground truth actions:")
         self.data = self.data_load_func()
-        for action in self.task.actions:
+        for i, action in enumerate(self.task.actions):
             if action.name not in self.terminate_tools:
+                print(f"  GT {i+1}. {action.name}: {action.kwargs}")
                 self.step(action)
         gt_data_hash = self.get_data_hash()
+        print(f"\nGT DB hash AFTER replay: {gt_data_hash}")
+        print(f"Hashes match: {data_hash == gt_data_hash}")
+        print(f"{'='*80}\n")
+
         info = RewardActionInfo(
             r_actions=data_hash == gt_data_hash, gt_data_hash=gt_data_hash
         )

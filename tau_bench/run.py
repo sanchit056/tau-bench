@@ -4,11 +4,18 @@ import os
 import json
 import random
 import traceback
+import faulthandler
+import signal
 from math import comb
 import multiprocessing
 from typing import List, Dict, Any
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor
+
+# Enable faulthandler for debugging hangs
+# When process hangs, run: kill -SIGUSR1 <PID>
+# This will print Python stack trace to stderr
+faulthandler.register(signal.SIGUSR1, all_threads=True)
 
 from tau_bench.envs import get_env
 from tau_bench.agents.base import Agent
@@ -18,6 +25,11 @@ from tau_bench.envs.user import UserStrategy
 
 
 def run(config: RunConfig) -> List[EnvRunResult]:
+    # If distillation mode is enabled, use the distillation runner
+    if config.distillation_mode:
+        from tau_bench.distillation_runner import run_with_distillation
+        return run_with_distillation(config)
+
     assert config.env in ["retail", "airline"], "Only retail and airline envs are supported"
     assert config.model_provider in provider_list, "Invalid model provider"
     assert config.user_model_provider in provider_list, "Invalid user model provider"
@@ -27,7 +39,9 @@ def run(config: RunConfig) -> List[EnvRunResult]:
 
     random.seed(config.seed)
     time_str = datetime.now().strftime("%m%d%H%M%S")
-    ckpt_path = f"{config.log_dir}/{config.agent_strategy}-{config.model.split('/')[-1]}-{config.temperature}_range_{config.start_index}-{config.end_index}_user-{config.user_model}-{config.user_strategy}_{time_str}.json"
+    safe_model_name = config.model.replace('/', '_').replace(':', '_')
+    safe_user_model_name = config.user_model.replace('/', '_').replace(':', '_')
+    ckpt_path = f"{config.log_dir}/{config.agent_strategy}-{safe_model_name}-{config.temperature}_range_{config.start_index}-{config.end_index}_user-{safe_user_model_name}-{config.user_strategy}_{time_str}.json"
     if not os.path.exists(config.log_dir):
         os.makedirs(config.log_dir)
 
@@ -183,6 +197,7 @@ def agent_factory(
             provider=config.model_provider,
             temperature=config.temperature,
             use_reasoning=True,
+            workflow_name=config.env,
         )
     else:
         raise ValueError(f"Unknown agent strategy: {config.agent_strategy}")

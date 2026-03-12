@@ -1,0 +1,143 @@
+{
+  "insights": [
+    {
+      "rule_id": "ins_7641065a",
+      "text": "If the user provides name and ZIP, you MUST call find_user_id_by_name_zip BEFORE any other user-or-order operations; do NOT call find_user_id_by_email in this scenario.",
+      "task_index": 0,
+      "context": "I need to cancel my recent order and get a full refund\u2014I\u2019ll be out of town when it\u2019s delivered and won\u2019t be able to receive it.",
+      "created_at": "2026-01-21T11:35:13.953897",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_3c89e4db",
+      "text": "After obtaining the user_id via find_user_id_by_name_zip, you MUST call get_user_details, THEN get_order_details, BEFORE attempting any order cancellation or modification.",
+      "task_index": 0,
+      "context": "I need to cancel my recent order and get a full refund\u2014I\u2019ll be out of town when it\u2019s delivered and won\u2019t be able to receive it.",
+      "created_at": "2026-01-21T11:35:13.954393",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_a378cf84",
+      "text": "Before performing cancel_pending_order on a given order_id, you MUST retrieve the order details with get_order_details to verify the status; only proceed to cancel_pending_order if status is 'pending'. If status is 'shipped' or 'in transit' or 'delivered', provide appropriate alternatives (e.g., carrier intercept via transfer_to_human_agents or a return after delivery) and do not cancel.",
+      "task_index": 0,
+      "context": "I need to cancel my recent order and get a full refund\u2014I\u2019ll be out of town when it\u2019s delivered and won\u2019t be able to receive it.",
+      "created_at": "2026-01-21T11:35:13.954414",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_47656521",
+      "text": "When the user provides an explicit order_id for cancellation (e.g., '#W5442520'), you MUST use get_order_details first to confirm status, then call cancel_pending_order with the order_id and the user-provided reason (no assumptions). If the user request implies a different valid reason, map it exactly (e.g., \"no longer needed\" or \"out of town; cannot receive delivery\") in the cancel_pending_order call.",
+      "task_index": 0,
+      "context": "I need to cancel my recent order and get a full refund\u2014I\u2019ll be out of town when it\u2019s delivered and won\u2019t be able to receive it.",
+      "created_at": "2026-01-21T11:35:13.954430",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_0424c2d3",
+      "text": "If the user says STOP or requests to halt the session, you MUST explicitly handle termination by using reset_context (and not repeatedly loop through identity or order-lookup steps). Do not initiate ErrorCorrection/abort loops unless the user explicitly asks for continued assistance.",
+      "task_index": 0,
+      "context": "I need to cancel my recent order and get a full refund\u2014I\u2019ll be out of town when it\u2019s delivered and won\u2019t be able to receive it.",
+      "created_at": "2026-01-21T11:35:13.954445",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_01e36048",
+      "text": "Before any exchange_delivered_order_items call, enforce the exact contextual sequence: find_user_id_by_email -> get_user_details -> get_order_details. Do not invoke exchange_delivered_order_items until you have a confirmed order_id and the current item_ids from the order.",
+      "task_index": 1,
+      "context": "",
+      "created_at": "2026-01-21T11:58:11.340153",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_c1c50f89",
+      "text": "Build the exchange_delivered_order_items payload strictly from verified data: use order_id from get_order_details, item_ids from the order\u2019s delivered items, new_item_ids as valid replacements, and payment_method_id from the user\u2019s saved method or provided explicitly. If any of these are missing, DO NOT execute exchange_delivered_order_items.",
+      "task_index": 1,
+      "context": "",
+      "created_at": "2026-01-21T11:58:11.340409",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_93ee3ef3",
+      "text": "Minimize redundant data fetches. After obtaining get_order_details and the necessary product details, DO NOT repeat get_order_details or get_product_details unless new information is received. Reuse previously retrieved data for the final exchange.",
+      "task_index": 1,
+      "context": "",
+      "created_at": "2026-01-21T11:58:11.340451",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_27608065",
+      "text": "Enforce a linear, purpose-built action flow. The required order is: find_user_id_by_email -> get_user_details -> get_order_details -> get_product_details (as needed) -> exchange_delivered_order_items. Do not insert non-essential actions or navigation commands (e.g., IntentDetection/go_up) in between.",
+      "task_index": 1,
+      "context": "",
+      "created_at": "2026-01-21T11:58:11.340489",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_dba73232",
+      "text": "If any required field for the exchange is missing or ambiguous, ask a clarifying question and pause. Do not proceed with exchange_delivered_order_items until all parameters (order_id, item_ids, new_item_ids, payment_method_id) are fully determined from verified sources.",
+      "task_index": 1,
+      "context": "",
+      "created_at": "2026-01-21T11:58:11.340526",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_90e3b93b",
+      "text": "For cancellation tasks, ALWAYS follow the exact sequence: find_user_id_by_email \u2192 get_user_details \u2192 get_order_details \u2192 cancel_pending_order. Do not perform any cancellation-related action until after get_order_details has identified the target pending order.",
+      "task_index": 2,
+      "context": "",
+      "created_at": "2026-01-21T12:26:41.728305",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_8afddc32",
+      "text": "Do NOT use find_user_id_by_name_zip or get_product_details during a cancellation flow unless the user explicitly provides both name and zip and the task requires user identification beyond email-based lookup. Specifically, avoid invoking find_user_id_by_name_zip or get_product_details when the goal is to cancel a known pending order.",
+      "task_index": 2,
+      "context": "",
+      "created_at": "2026-01-21T12:26:41.728840",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_d8d54c5e",
+      "text": "Before calling cancel_pending_order, ALWAYS verify the target order\u2019s status by inspecting the result of get_order_details and confirm it is 'pending'. If it is not pending, ask clarifying questions or halt cancellation.",
+      "task_index": 2,
+      "context": "",
+      "created_at": "2026-01-21T12:26:41.728909",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_cfbb5d4c",
+      "text": "Minimize and lock the action sequence after the first get_order_details. Do not issue repeated get_order_details or duplicate find_user_id_by_email calls unless the user provides new information or a new task context.",
+      "task_index": 2,
+      "context": "",
+      "created_at": "2026-01-21T12:26:41.728997",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_2bad3571",
+      "text": "When executing cancellation, USE the exact order_id identified from get_order_details and supply the required reason. The final action must be cancel_pending_order with {'order_id': '<identified_id>', 'reason': 'no longer needed'} (or the appropriate reason provided). Do not proceed with cancellation using any other ID or without a reason.",
+      "task_index": 2,
+      "context": "",
+      "created_at": "2026-01-21T12:26:41.729069",
+      "validation_score_delta": null,
+      "times_applied": 0
+    }
+  ],
+  "metadata": {
+    "total_insights": 15,
+    "last_updated": "2026-01-21T12:26:41.736408"
+  }
+}

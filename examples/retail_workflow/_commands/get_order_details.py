@@ -19,10 +19,7 @@ class Signature:
                 "The order ID to get details for (must start with #)"
             ),
             pattern=r"^(#[\w\d]+|NOT_FOUND)$",
-            examples=["#W0000000"],
-            json_schema_extra={
-                "available_from": ["get_user_details"]
-            }
+            examples=["#W0000000"]
         )
 
         model_config = ConfigDict(arbitrary_types_allowed=True, validate_assignment=True)

@@ -69,12 +69,39 @@ def parse_args() -> RunConfig:
     parser.add_argument("--shuffle", type=int, default=0)
     parser.add_argument("--user-strategy", type=str, default="llm", choices=[item.value for item in UserStrategy])
     parser.add_argument("--few-shot-displays-path", type=str, help="Path to a jsonlines file containing few shot displays")
+
+    # Distillation mode arguments
+    parser.add_argument("--distillation-mode", action="store_true", help="Enable insights distillation mode")
+    parser.add_argument("--teacher-model", type=str, default="gpt-4o", help="Teacher model for distillation")
+    parser.add_argument("--teacher-provider", type=str, default="openai", choices=provider_list, help="Teacher model provider")
+    parser.add_argument("--insights-extractor-model", type=str, default="gpt-4o", help="Model for extracting insights")
+    parser.add_argument("--insights-extractor-provider", type=str, default="openai", choices=provider_list, help="Insights extractor provider")
+    parser.add_argument("--insights-output-path", type=str, default="insights/rules.json", help="Path to save insights")
+    parser.add_argument("--max-insights-per-task", type=int, default=3, help="Max insights to extract per failed task")
+    parser.add_argument("--save-trajectories", action="store_true", help="Save full trajectories for debugging")
+    parser.add_argument("--trajectories-output-dir", type=str, default="insights/runs", help="Directory to save trajectories")
+
     args = parser.parse_args()
     print(args)
+
+    # In distillation mode with fastworkflow, models come from fastworkflow.env
+    # Provide dummy values if not specified
+    model = args.model
+    model_provider = args.model_provider
+    user_model_provider = args.user_model_provider
+
+    if args.distillation_mode and args.agent_strategy == "fastworkflow":
+        if not model:
+            model = "configured-in-fastworkflow-env"
+        if not model_provider:
+            model_provider = "openai"
+        if not user_model_provider:
+            user_model_provider = "openai"
+
     return RunConfig(
-        model_provider=args.model_provider,
-        user_model_provider=args.user_model_provider,
-        model=args.model,
+        model_provider=model_provider,
+        user_model_provider=user_model_provider,
+        model=model,
         user_model=args.user_model,
         num_trials=args.num_trials,
         env=args.env,
@@ -90,6 +117,16 @@ def parse_args() -> RunConfig:
         shuffle=args.shuffle,
         user_strategy=args.user_strategy,
         few_shot_displays_path=args.few_shot_displays_path,
+        # Distillation parameters
+        distillation_mode=args.distillation_mode,
+        teacher_model=args.teacher_model,
+        teacher_provider=args.teacher_provider,
+        insights_extractor_model=args.insights_extractor_model,
+        insights_extractor_provider=args.insights_extractor_provider,
+        insights_output_path=args.insights_output_path,
+        max_insights_per_task=args.max_insights_per_task,
+        save_trajectories=args.save_trajectories,
+        trajectories_output_dir=args.trajectories_output_dir,
     )
 
 

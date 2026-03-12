@@ -1,0 +1,177 @@
+[
+  {
+    "task_id": 0,
+    "reward": 0.0,
+    "info": {},
+    "traj": [],
+    "trial": 0
+  },
+  {
+    "task_id": 1,
+    "reward": 0.0,
+    "info": {},
+    "traj": [],
+    "trial": 0
+  },
+  {
+    "task_id": 2,
+    "reward": 0.0,
+    "info": {},
+    "traj": [],
+    "trial": 0
+  },
+  {
+    "task_id": 3,
+    "reward": 0.0,
+    "info": {},
+    "traj": [],
+    "trial": 0
+  },
+  {
+    "task_id": 4,
+    "reward": 0.0,
+    "info": {},
+    "traj": [],
+    "trial": 0
+  },
+  {
+    "task_id": 5,
+    "reward": 0.0,
+    "info": {},
+    "traj": [],
+    "trial": 0
+  },
+  {
+    "task_id": 6,
+    "reward": 0.0,
+    "info": {},
+    "traj": [],
+    "trial": 0
+  },
+  {
+    "task_id": 7,
+    "reward": 0.0,
+    "info": {},
+    "traj": [],
+    "trial": 0
+  },
+  {
+    "task_id": 8,
+    "reward": 0.0,
+    "info": {
+      "error": "expected an indented block after 'except' statement on line 169 (react.py, line 170)"
+    },
+    "traj": [
+      {
+        "role": "system",
+        "content": "FastWorkflow retail agent"
+      }
+    ],
+    "trial": 0
+  },
+  {
+    "task_id": 9,
+    "reward": 0.0,
+    "info": {},
+    "traj": [],
+    "trial": 0
+  },
+  {
+    "task_id": 10,
+    "reward": 0.0,
+    "info": {},
+    "traj": [],
+    "trial": 0
+  },
+  {
+    "task_id": 11,
+    "reward": 0.0,
+    "info": {},
+    "traj": [],
+    "trial": 0
+  },
+  {
+    "task_id": 12,
+    "reward": 0.0,
+    "info": {
+      "error": "expected an indented block after 'except' statement on line 169 (react.py, line 170)"
+    },
+    "traj": [
+      {
+        "role": "system",
+        "content": "FastWorkflow retail agent"
+      }
+    ],
+    "trial": 0
+  },
+  {
+    "task_id": 13,
+    "reward": 0.0,
+    "info": {
+      "error": "expected an indented block after 'except' statement on line 169 (react.py, line 170)"
+    },
+    "traj": [
+      {
+        "role": "system",
+        "content": "FastWorkflow retail agent"
+      }
+    ],
+    "trial": 0
+  },
+  {
+    "task_id": 14,
+    "reward": 0.0,
+    "info": {},
+    "traj": [],
+    "trial": 0
+  },
+  {
+    "task_id": 15,
+    "reward": 0.0,
+    "info": {},
+    "traj": [],
+    "trial": 0
+  },
+  {
+    "task_id": 16,
+    "reward": 0.0,
+    "info": {},
+    "traj": [],
+    "trial": 0
+  },
+  {
+    "task_id": 17,
+    "reward": 0.0,
+    "info": {},
+    "traj": [],
+    "trial": 0
+  },
+  {
+    "task_id": 18,
+    "reward": 0.0,
+    "info": {
+      "error": "expected an indented block after 'except' statement on line 169 (react.py, line 170)"
+    },
+    "traj": [
+      {
+        "role": "system",
+        "content": "FastWorkflow retail agent"
+      }
+    ],
+    "trial": 0
+  },
+  {
+    "task_id": 19,
+    "reward": 0.0,
+    "info": {
+      "error": "expected an indented block after 'except' statement on line 169 (react.py, line 170)"
+    },
+    "traj": [
+      {
+        "role": "system",
+        "content": "FastWorkflow retail agent"
+      }
+    ],
+    "trial": 0
+  }
+]

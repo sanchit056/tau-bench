@@ -1,0 +1,411 @@
+"""
+Task-level insights distillation for tau-bench.
+
+Runs a teacher agent (strong model) and student agent (weak model) on the same
+task, then extracts insights when teacher_reward > student_reward. Insights are
+stored in the FastWorkflow Insights directory so the student automatically picks
+them up via insights_loader.py on subsequent runs.
+
+Two types of insights:
+- Planning insights: prescriptive rules for the planner
+- Execution insights: anti-patterns for the execution agent
+"""
+
+import json
+import re
+from pathlib import Path
+from typing import List, Optional
+
+import dspy
+
+from tau_bench.types import SolveResult, Task
+
+
+# ---------------------------------------------------------------------------
+# DSPy Signatures for task-level insight extraction
+# ---------------------------------------------------------------------------
+
+class TaskExecutionInsightSignature(dspy.Signature):
+    """You are analyzing why a student agent failed a customer-service task that a teacher agent completed successfully.
+
+    You are given the full task instruction, both agents' conversation transcripts, and their executed tool calls.
+    The teacher succeeded (reward=1) while the student failed (reward=0).
+
+    Your job is to identify concrete, actionable anti-patterns — things the student did wrong that
+    a future agent should avoid. Focus on:
+    - Wrong tool calls or wrong parameters
+    - Missing tool calls that were needed
+    - Incorrect information communicated to the user
+    - Wrong order of operations
+    - Failure to verify or confirm data before acting
+
+    IMPORTANT:
+    - Only extract insights for GENUINE mistakes, not stylistic differences.
+    - Rules must be workflow-general (applicable across many tasks), not task-specific.
+    - Avoid duplicating existing insights.
+    - If no genuine mistakes found, return EMPTY.
+
+    Return insights as single-line bullet points (one per line, prefixed with "- ").
+    Return EMPTY if no genuine mistakes or insights duplicate existing ones."""
+
+    task_instruction: str = dspy.InputField(
+        desc="The original task instruction describing what the agent should accomplish"
+    )
+    teacher_conversation: str = dspy.InputField(
+        desc="Teacher agent's full conversation transcript (succeeded)"
+    )
+    student_conversation: str = dspy.InputField(
+        desc="Student agent's full conversation transcript (failed)"
+    )
+    teacher_actions: str = dspy.InputField(
+        desc="Teacher's executed tool calls with parameters and results"
+    )
+    student_actions: str = dspy.InputField(
+        desc="Student's executed tool calls with parameters and results"
+    )
+    action_divergence: str = dspy.InputField(
+        desc="Summary of how teacher and student actions differ"
+    )
+    existing_insights: str = dspy.InputField(
+        desc="Already known anti-patterns (avoid duplicates)"
+    )
+    insights: str = dspy.OutputField(
+        desc="Anti-pattern insights as bullet points (each prefixed with '- '). "
+             "Return EMPTY if no genuine mistakes found or insights duplicate existing ones."
+    )
+
+
+class TaskPlanningInsightSignature(dspy.Signature):
+    """You are analyzing why a student planner made inferior decisions compared to a teacher on a customer-service task.
+
+    The teacher agent succeeded (reward=1) while the student failed (reward=0).
+    You are given the task instruction, both agents' planning traces (the step-by-step plans
+    they generated), and the actions they ultimately executed.
+
+    Your job is to identify prescriptive planning rules — what the planner SHOULD DO
+    to generate better plans. Focus on:
+    - Missing steps in the student's plan
+    - Wrong ordering of plan steps
+    - Incorrect identification of which tools/commands to use
+    - Failure to plan for verification or confirmation steps
+
+    IMPORTANT:
+    - Only extract rules for GENUINE planning mistakes.
+    - Rules must be workflow-general, not task-specific.
+    - Avoid duplicating existing insights.
+    - If planning differences are minor or not the cause of failure, return EMPTY.
+
+    Return 1-3 prescriptive rules as: 1. [rule], 2. [rule], 3. [rule]
+    Return EMPTY if no genuine planning mistakes found."""
+
+    task_instruction: str = dspy.InputField(
+        desc="The original task instruction"
+    )
+    teacher_plan: str = dspy.InputField(
+        desc="Teacher's planning trace (step-by-step plans generated)"
+    )
+    student_plan: str = dspy.InputField(
+        desc="Student's planning trace (may have issues)"
+    )
+    teacher_actions: str = dspy.InputField(
+        desc="Actions actually executed by the teacher (ground truth)"
+    )
+    student_actions: str = dspy.InputField(
+        desc="Actions actually executed by the student"
+    )
+    existing_insights: str = dspy.InputField(
+        desc="Already known planning rules (avoid duplicates)"
+    )
+    insights: str = dspy.OutputField(
+        desc="1-3 prescriptive, workflow-general planning rules as numbered list. "
+             "Return EMPTY if no genuine mistakes or duplicates."
+    )
+
+
+# ---------------------------------------------------------------------------
+# Formatting helpers
+# ---------------------------------------------------------------------------
+
+def format_conversation(messages: list[dict]) -> str:
+    """Format a SolveResult.messages list into a readable conversation transcript."""
+    lines = []
+    for msg in messages:
+        role = msg.get("role", "unknown")
+        content = msg.get("content", "")
+        if len(content) > 1500:
+            content = content[:1500] + "... [truncated]"
+        lines.append(f"[{role.upper()}]: {content}")
+    return "\n\n".join(lines)
+
+
+def format_actions(actions: list[dict]) -> str:
+    """Format executed_actions list into readable text."""
+    if not actions:
+        return "(no actions executed)"
+    lines = []
+    for i, action in enumerate(actions, 1):
+        name = action.get("name", "unknown")
+        kwargs = action.get("kwargs", {})
+        response = action.get("response_text", "")
+        success = action.get("success", None)
+        if isinstance(response, str) and len(response) > 500:
+            response = response[:500] + "... [truncated]"
+        param_str = json.dumps(kwargs, default=str) if kwargs else ""
+        status = f" [{'OK' if success else 'FAIL'}]" if success is not None else ""
+        lines.append(f"{i}. {name}({param_str}){status}")
+        if response:
+            lines.append(f"   -> {response}")
+    return "\n".join(lines)
+
+
+def format_planning_trace(planning_trace: list[dict]) -> str:
+    """Format planning_trace from SolveResult.info into readable text."""
+    if not planning_trace:
+        return "(no planning trace captured)"
+    lines = []
+    for step in planning_trace:
+        step_num = step.get("step_number", "?")
+        query = step.get("user_query", "")
+        plan = step.get("generated_plan", [])
+        lines.append(f"[Step {step_num}] Query: {query}")
+        lines.append(f"[Step {step_num}] Plan: {plan}")
+        lines.append("")
+    return "\n".join(lines)
+
+
+def _action_signature(action: dict) -> tuple:
+    """Return (name, sorted-params-json) as a comparable unit."""
+    name = action.get("name", "")
+    kwargs = action.get("kwargs", {})
+    return (name, json.dumps(kwargs, sort_keys=True, default=str))
+
+
+def compare_actions(
+    teacher_actions: list[dict],
+    student_actions: list[dict],
+) -> tuple[bool, str]:
+    """Compare teacher and student action lists.
+
+    Returns (has_divergence, divergence_summary).
+    """
+    teacher_sigs = [_action_signature(a) for a in teacher_actions]
+    student_sigs = [_action_signature(a) for a in student_actions]
+
+    if teacher_sigs == student_sigs:
+        return False, ""
+
+    differences = []
+    teacher_set = set(teacher_sigs)
+    student_set = set(student_sigs)
+
+    only_teacher = teacher_set - student_set
+    only_student = student_set - teacher_set
+
+    if only_teacher:
+        strs = [
+            f"{a['name']}({json.dumps(a.get('kwargs', {}), default=str)})"
+            for a in teacher_actions
+            if _action_signature(a) in only_teacher
+        ]
+        differences.append(f"Actions only teacher executed: {strs}")
+
+    if only_student:
+        strs = [
+            f"{a['name']}({json.dumps(a.get('kwargs', {}), default=str)})"
+            for a in student_actions
+            if _action_signature(a) in only_student
+        ]
+        differences.append(f"Actions only student executed: {strs}")
+
+    # Check ordering of shared actions
+    shared_teacher = [s for s in teacher_sigs if s in student_set]
+    shared_student = [s for s in student_sigs if s in teacher_set]
+    if shared_teacher and shared_student and shared_teacher != shared_student:
+        differences.append("Different execution order for shared actions")
+
+    if not differences:
+        differences.append("Action sequences differ (unclassified)")
+
+    return True, "\n".join(differences)
+
+
+# ---------------------------------------------------------------------------
+# Insight extraction
+# ---------------------------------------------------------------------------
+
+def extract_execution_insights(
+    teacher_result: SolveResult,
+    student_result: SolveResult,
+    task: Task,
+    existing_insights: str,
+    extraction_lm: dspy.LM,
+) -> list[str]:
+    """Extract execution anti-pattern insights from a failed task comparison."""
+    teacher_actions = teacher_result.info.get("executed_actions", [])
+    student_actions = student_result.info.get("executed_actions", [])
+
+    _, divergence_summary = compare_actions(teacher_actions, student_actions)
+    if not divergence_summary:
+        divergence_summary = (
+            f"Teacher reward={teacher_result.reward}, "
+            f"Student reward={student_result.reward}. "
+            "Actions may be identical but student produced wrong outputs or state."
+        )
+
+    with dspy.context(lm=extraction_lm):
+        extractor = dspy.ChainOfThought(TaskExecutionInsightSignature)
+        result = extractor(
+            task_instruction=task.instruction,
+            teacher_conversation=format_conversation(teacher_result.messages),
+            student_conversation=format_conversation(student_result.messages),
+            teacher_actions=format_actions(teacher_actions),
+            student_actions=format_actions(student_actions),
+            action_divergence=divergence_summary,
+            existing_insights=existing_insights or "(none yet)",
+        )
+
+    raw = result.insights.strip() if hasattr(result, "insights") else ""
+    if not raw or raw.upper() == "EMPTY":
+        return []
+
+    insights = []
+    for line in raw.split("\n"):
+        line = line.strip()
+        if line.startswith("- "):
+            insights.append(line[2:].strip())
+        elif line and not line.startswith("#"):
+            insights.append(line)
+    return [i for i in insights if i]
+
+
+def extract_planning_insights(
+    teacher_result: SolveResult,
+    student_result: SolveResult,
+    task: Task,
+    existing_insights: str,
+    extraction_lm: dspy.LM,
+) -> list[str]:
+    """Extract planning rule insights from a failed task comparison."""
+    teacher_trace = teacher_result.info.get("planning_trace", [])
+    student_trace = student_result.info.get("planning_trace", [])
+
+    # If no planning traces were captured, skip planning insight extraction
+    if not teacher_trace and not student_trace:
+        return []
+
+    teacher_actions = teacher_result.info.get("executed_actions", [])
+    student_actions = student_result.info.get("executed_actions", [])
+
+    with dspy.context(lm=extraction_lm):
+        extractor = dspy.ChainOfThought(TaskPlanningInsightSignature)
+        result = extractor(
+            task_instruction=task.instruction,
+            teacher_plan=format_planning_trace(teacher_trace),
+            student_plan=format_planning_trace(student_trace),
+            teacher_actions=format_actions(teacher_actions),
+            student_actions=format_actions(student_actions),
+            existing_insights=existing_insights or "(none yet)",
+        )
+
+    raw = result.insights.strip() if hasattr(result, "insights") else ""
+    if not raw or raw.upper() == "EMPTY":
+        return []
+
+    insights = []
+    for line in raw.split("\n"):
+        line = line.strip()
+        if line and line[0].isdigit() and "." in line[:3]:
+            rule_text = line.split(".", 1)[1].strip()
+            if rule_text:
+                insights.append(rule_text)
+    return insights
+
+
+# ---------------------------------------------------------------------------
+# Insight persistence (writes to FastWorkflow's Insights directory)
+# ---------------------------------------------------------------------------
+
+def append_execution_insights(workflow_path: str, insights: list[str]) -> int:
+    """Append execution anti-patterns to the workflow's Insights directory.
+
+    Returns the number of insights appended.
+    """
+    if not insights:
+        return 0
+
+    workflow_name = Path(workflow_path).name
+    insights_dir = Path(workflow_path) / "Insights" / workflow_name
+    insights_dir.mkdir(parents=True, exist_ok=True)
+    insights_file = insights_dir / "execution_agent_anti_patterns.md"
+
+    if insights_file.exists():
+        content = insights_file.read_text(encoding="utf-8")
+        numbers = re.findall(r"^(\d+)\.\s", content, re.MULTILINE)
+        next_num = max(int(n) for n in numbers) + 1 if numbers else 1
+    else:
+        content = (
+            "# Execution Agent Anti-Patterns\n\n"
+            "Critical mistakes to avoid when executing workflows, "
+            "derived from distillation.\n\n"
+        )
+        insights_file.write_text(content, encoding="utf-8")
+        next_num = 1
+
+    with open(insights_file, "a", encoding="utf-8") as f:
+        for insight in insights:
+            f.write(f"{next_num}. {insight}\n")
+            next_num += 1
+
+    return len(insights)
+
+
+def append_planning_insights(workflow_path: str, insights: list[str]) -> int:
+    """Append planning insights to the workflow's Insights directory.
+
+    Returns the number of insights appended.
+    """
+    if not insights:
+        return 0
+
+    workflow_name = Path(workflow_path).name
+    insights_dir = Path(workflow_path) / "Insights" / workflow_name
+    insights_dir.mkdir(parents=True, exist_ok=True)
+    insights_file = insights_dir / "planning_agent_insights.md"
+
+    if insights_file.exists():
+        content = insights_file.read_text(encoding="utf-8")
+        numbers = re.findall(r"^## (\d+)\.", content, re.MULTILINE)
+        next_num = max(int(n) for n in numbers) + 1 if numbers else 1
+    else:
+        content = (
+            "# Planning Agent Insights\n\n"
+            "Key insights for planning workflow execution strategies, "
+            "derived from distillation training.\n\n"
+        )
+        insights_file.write_text(content, encoding="utf-8")
+        next_num = 1
+
+    with open(insights_file, "a", encoding="utf-8") as f:
+        for insight in insights:
+            f.write(f"## {next_num}. {insight}\n\n")
+            next_num += 1
+
+    return len(insights)
+
+
+def load_existing_insights(workflow_path: str, insight_type: str) -> str:
+    """Load existing insights from the workflow's Insights directory."""
+    workflow_name = Path(workflow_path).name
+    insights_dir = Path(workflow_path) / "Insights" / workflow_name
+
+    filename_map = {
+        "planning_agent": "planning_agent_insights.md",
+        "execution_agent": "execution_agent_anti_patterns.md",
+    }
+    filename = filename_map.get(insight_type)
+    if not filename:
+        return ""
+    insight_file = insights_dir / filename
+    if insight_file.exists():
+        return insight_file.read_text(encoding="utf-8")
+    return ""

@@ -23,12 +23,14 @@ class PaymentMethodInfo(BaseModel):
 
 class FlightInfo(BaseModel):
     flight_number: str = Field(
+        default="NOT_FOUND",
         description="Flight number like 'HAT001'",
         examples=["HAT001", "HAT002", "HAT170"]
     )
     date: str = Field(
+        default="NOT_FOUND",
         description="Flight date in YYYY-MM-DD format",
-        pattern=r"^\d{4}-\d{2}-\d{2}$",
+        pattern=r"^(\d{4}-\d{2}-\d{2}|NOT_FOUND)$",
         examples=["2024-05-16", "2024-05-20", "2024-05-25"]
     )
 

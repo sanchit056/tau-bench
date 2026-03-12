@@ -1,0 +1,188 @@
+{
+  "insights": [
+    {
+      "rule_id": "ins_2c537467",
+      "text": "Always first ask the user for email or first name, last name and zip code.",
+      "task_index": 0,
+      "context": "Hey there! I need to stop delivery on my current order and get a full refund\u2014I\u2019ll be traveling when it arrives and won\u2019t be able to receive it.",
+      "created_at": "2026-01-21T14:30:47.395496",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_c3b7cfbf",
+      "text": "Immediately after obtaining a user_id, YOU MUST call get_user_details to fetch the user\u2019s orders and payment methods before attempting any order operations (e.g., cancel_pending_order).",
+      "task_index": 0,
+      "context": "Hey there! I need to stop delivery on my current order and get a full refund\u2014I\u2019ll be traveling when it arrives and won\u2019t be able to receive it.",
+      "created_at": "2026-01-21T14:30:47.395762",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_8a0a704a",
+      "text": "Before performing any order-level operation (e.g., cancel_pending_order, return_delivered_order_items), YOU MUST call get_order_details for the target order_id to verify status and collect required IDs (delivered item IDs, payment method IDs). Do not act without this context.",
+      "task_index": 0,
+      "context": "Hey there! I need to stop delivery on my current order and get a full refund\u2014I\u2019ll be traveling when it arrives and won\u2019t be able to receive it.",
+      "created_at": "2026-01-21T14:30:47.395798",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_3d13d3db",
+      "text": "If the user has not explicitly provided an order_id, YOU MUST identify the most recent open order and present its summary for user confirmation before proceeding with cancellation or return. Do not auto-cancel or operate on an assumed order.",
+      "task_index": 0,
+      "context": "Hey there! I need to stop delivery on my current order and get a full refund\u2014I\u2019ll be traveling when it arrives and won\u2019t be able to receive it.",
+      "created_at": "2026-01-21T14:30:47.395827",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_f17ebf16",
+      "text": "When issuing cancel_pending_order, PASS a clear, user-grounded reason and DO NOT mix reasons or perform duplicate cancellations. Use the user-provided reason when available (e.g., \"Traveling; unable to receive delivery\"), or default to \"no longer needed\" if no reason is given. Ensure the final reason is consistent with the user\u2019s intent and the operation being performed.",
+      "task_index": 0,
+      "context": "Hey there! I need to stop delivery on my current order and get a full refund\u2014I\u2019ll be traveling when it arrives and won\u2019t be able to receive it.",
+      "created_at": "2026-01-21T14:30:47.395856",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_e3a76f5d",
+      "text": "Always resolve the user before any exchange operation",
+      "task_index": 1,
+      "context": "I\u2019d like to exchange two items I just received\u2014a gaming mouse and a bookshelf.",
+      "created_at": "2026-01-21T16:23:31.546398",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_355d075e",
+      "text": "Retrieve and use the exact current item_ids from the order",
+      "task_index": 1,
+      "context": "I\u2019d like to exchange two items I just received\u2014a gaming mouse and a bookshelf.",
+      "created_at": "2026-01-21T16:23:31.546914",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_503b602a",
+      "text": "Derive and verify new_item_ids via product lookups after user input",
+      "task_index": 1,
+      "context": "I\u2019d like to exchange two items I just received\u2014a gaming mouse and a bookshelf.",
+      "created_at": "2026-01-21T16:23:31.546966",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_89646bb2",
+      "text": "Always include payment_method_id in exchange_delivered_order_items",
+      "task_index": 1,
+      "context": "I\u2019d like to exchange two items I just received\u2014a gaming mouse and a bookshelf.",
+      "created_at": "2026-01-21T16:23:31.547002",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_aa3f84a3",
+      "text": "Require explicit confirmation before final execution",
+      "task_index": 1,
+      "context": "I\u2019d like to exchange two items I just received\u2014a gaming mouse and a bookshelf.",
+      "created_at": "2026-01-21T16:23:31.547036",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_2eca5423",
+      "text": "Always identify the exact order and item before refund",
+      "task_index": 3,
+      "context": "Hi, um, the jigsaw puzzle I got is missing pieces\u2014I\u2019m really disappointed; could you help me get a refund, please?",
+      "created_at": "2026-01-21T18:05:16.933407",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_577eb51e",
+      "text": "Do not rely on \u201cmost recent open order\u201d when the target item is known",
+      "task_index": 3,
+      "context": "Hi, um, the jigsaw puzzle I got is missing pieces\u2014I\u2019m really disappointed; could you help me get a refund, please?",
+      "created_at": "2026-01-21T18:05:16.939082",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_f8b46ad8",
+      "text": "Do not perform email-based user lookups when the user hasn\u2019t provided a valid email",
+      "task_index": 3,
+      "context": "Hi, um, the jigsaw puzzle I got is missing pieces\u2014I\u2019m really disappointed; could you help me get a refund, please?",
+      "created_at": "2026-01-21T18:05:16.939131",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_0dd2d9f5",
+      "text": "Eliminate escalation loops; escalate once with a case number",
+      "task_index": 3,
+      "context": "Hi, um, the jigsaw puzzle I got is missing pieces\u2014I\u2019m really disappointed; could you help me get a refund, please?",
+      "created_at": "2026-01-21T18:05:16.939173",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_903716f1",
+      "text": "Enforce strict parameter validation for commands that require structured inputs",
+      "task_index": 3,
+      "context": "Hi, um, the jigsaw puzzle I got is missing pieces\u2014I\u2019m really disappointed; could you help me get a refund, please?",
+      "created_at": "2026-01-21T18:05:16.939211",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_921c5197",
+      "text": "When the user provides an email, you MUST call find_user_id_by_email immediately (before any find_user_id_by_name_zip calls)",
+      "task_index": 4,
+      "context": "Hi\u2014um, my new earbuds won\u2019t reliably pair with my iPhone; I\u2019ve already restarted and reset the phone a bunch of times, and it\u2019s still flaky\u2014can you help, or can I just get a refund?",
+      "created_at": "2026-01-21T20:07:56.245844",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_14bdeca7",
+      "text": "Validate email format before calling find_user_id_by_email; do not pass malformed strings",
+      "task_index": 4,
+      "context": "Hi\u2014um, my new earbuds won\u2019t reliably pair with my iPhone; I\u2019ve already restarted and reset the phone a bunch of times, and it\u2019s still flaky\u2014can you help, or can I just get a refund?",
+      "created_at": "2026-01-21T20:07:56.246217",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_6c4c0969",
+      "text": "Implement a loop guard for repeated, unproductive API calls",
+      "task_index": 4,
+      "context": "Hi\u2014um, my new earbuds won\u2019t reliably pair with my iPhone; I\u2019ve already restarted and reset the phone a bunch of times, and it\u2019s still flaky\u2014can you help, or can I just get a refund?",
+      "created_at": "2026-01-21T20:07:56.246275",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_609f00db",
+      "text": "After obtaining user_id, follow the teacher\u2019s accurate sequencing for order data",
+      "task_index": 4,
+      "context": "Hi\u2014um, my new earbuds won\u2019t reliably pair with my iPhone; I\u2019ve already restarted and reset the phone a bunch of times, and it\u2019s still flaky\u2014can you help, or can I just get a refund?",
+      "created_at": "2026-01-21T20:07:56.246316",
+      "validation_score_delta": null,
+      "times_applied": 0
+    },
+    {
+      "rule_id": "ins_540ae2a1",
+      "text": "For refunds, derive order and payment details before calling return_delivered_order_items, and require explicit confirmation",
+      "task_index": 4,
+      "context": "Hi\u2014um, my new earbuds won\u2019t reliably pair with my iPhone; I\u2019ve already restarted and reset the phone a bunch of times, and it\u2019s still flaky\u2014can you help, or can I just get a refund?",
+      "created_at": "2026-01-21T20:07:56.246356",
+      "validation_score_delta": null,
+      "times_applied": 0
+    }
+  ],
+  "metadata": {
+    "total_insights": 20,
+    "last_updated": "2026-01-21T20:07:56.317497"
+  }
+}

@@ -16,10 +16,7 @@ class Signature:
             default="NOT_FOUND",
             description="The product ID (numeric string)",
             pattern=r"^(\d{10}|NOT_FOUND)$",
-            examples=["6086499569"],
-            json_schema_extra={
-                "available_from": ["get_order_details", "list_all_product_types"]
-            }
+            examples=["6086499569"]
         )
 
         model_config = ConfigDict(arbitrary_types_allowed=True, validate_assignment=True)

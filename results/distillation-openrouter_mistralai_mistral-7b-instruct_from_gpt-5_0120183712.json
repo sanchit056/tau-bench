@@ -1,0 +1,39 @@
+[
+  {
+    "task_id": 0,
+    "reward": 0.0,
+    "info": {
+      "task_index": 0,
+      "steps": 0,
+      "executed_actions": [],
+      "reward_info": {
+        "reward": 0.0,
+        "info": {
+          "r_actions": 0.0,
+          "gt_data_hash": "7799ecf069695b50801836738ce907e1ae43174964dc610d726c89a7ce06808e"
+        },
+        "actions": [
+          {
+            "name": "cancel_pending_order",
+            "kwargs": {
+              "order_id": "#W5442520",
+              "reason": "no longer needed"
+            }
+          }
+        ]
+      },
+      "planning_trace": []
+    },
+    "traj": [
+      {
+        "role": "system",
+        "content": "FastWorkflow retail agent"
+      },
+      {
+        "role": "user",
+        "content": "Hi there! I need to cancel order #W5442520\u2014I\u2019ll be out of town when it\u2019s delivered\u2014and I\u2019d like a full refund, please."
+      }
+    ],
+    "trial": 0
+  }
+]

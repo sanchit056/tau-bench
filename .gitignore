@@ -3,11 +3,7 @@ ___command_info/
 ___convo_info/
 ___workflow_contexts/
 
-# Run result artifacts
-results/**
-
-#Run result artifacts
-results/**
+*.md
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
@@ -22,3 +18,16 @@ USAGE_EXAMPLE.md
 implementing_tau_bench_retail.md
 .vscode/launch.json
 run_tests_retail_workflow.py
+Mipro.ipynb
+.DS_Store
+detailed_output.txt
+examples/.DS_Store
+examples/retail_workflow/.DS_Store
+failure_summary.txt
+*.ipynb
+optimized_model.json
+optimized_planner_instructions.txt
+planner_optimization_results.json
+planner_optimization_results_v2.json
+retail_failures_output.txt
+tau_bench/.DS_Store

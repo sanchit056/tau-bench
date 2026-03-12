@@ -1,0 +1,76 @@
+{
+  "task_index": 1,
+  "teacher_reward": 0.0,
+  "student_reward": 0.0,
+  "teacher_trajectory": {
+    "task_index": 1,
+    "agent_type": "teacher",
+    "model": "gpt-4o",
+    "planning_steps": [],
+    "executed_actions": [],
+    "conversation_messages": [
+      {
+        "role": "system",
+        "content": "Task 1 skipped (already completed)"
+      }
+    ],
+    "messages": [
+      {
+        "role": "system",
+        "content": "Task 1 skipped (already completed)"
+      }
+    ],
+    "final_reward": 0.0,
+    "info": {
+      "task_index": 1,
+      "skipped": true
+    }
+  },
+  "student_trajectory": {
+    "task_index": 1,
+    "agent_type": "student",
+    "model": "gpt-3.5-turbo",
+    "planning_steps": [],
+    "executed_actions": [],
+    "conversation_messages": [
+      {
+        "role": "system",
+        "content": "Task 1 skipped (already completed)"
+      }
+    ],
+    "messages": [
+      {
+        "role": "system",
+        "content": "Task 1 skipped (already completed)"
+      }
+    ],
+    "final_reward": 0.0,
+    "info": {
+      "task_index": 1,
+      "skipped": true
+    }
+  },
+  "comparison": {
+    "task_index": 1,
+    "teacher_reward": 0.0,
+    "student_reward": 0.0,
+    "student_failed": false,
+    "teacher_conversation": [],
+    "student_conversation": [],
+    "ground_truth_actions": [
+      {
+        "name": "return_delivered_order_items",
+        "kwargs": {
+          "order_id": "#W6619432",
+          "item_ids": [
+            "3735133539",
+            "6195938807"
+          ],
+          "payment_method_id": "paypal_3738584"
+        }
+      }
+    ],
+    "teacher_final_actions": [],
+    "student_final_actions": []
+  }
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "task_id": 0,
+    "reward": 0.0,
+    "info": {
+      "task_index": 0,
+      "skipped": true
+    },
+    "traj": [
+      {
+        "role": "system",
+        "content": "Task 0 skipped (already completed)"
+      }
+    ],
+    "trial": 0
+  },
+  {
+    "task_id": 1,
+    "reward": 0.0,
+    "info": {
+      "task_index": 1,
+      "skipped": true
+    },
+    "traj": [
+      {
+        "role": "system",
+        "content": "Task 1 skipped (already completed)"
+      }
+    ],
+    "trial": 0
+  },
+  {
+    "task_id": 2,
+    "reward": 0.0,
+    "info": {
+      "task_index": 2,
+      "skipped": true
+    },
+    "traj": [
+      {
+        "role": "system",
+        "content": "Task 2 skipped (already completed)"
+      }
+    ],
+    "trial": 0
+  },
+  {
+    "task_id": 3,
+    "reward": 0.0,
+    "info": {
+      "task_index": 3,
+      "skipped": true
+    },
+    "traj": [
+      {
+        "role": "system",
+        "content": "Task 3 skipped (already completed)"
+      }
+    ],
+    "trial": 0
+  }
+]

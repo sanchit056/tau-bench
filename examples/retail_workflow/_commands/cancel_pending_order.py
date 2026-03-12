@@ -4,15 +4,22 @@ from fastworkflow.workflow import Workflow
 
 # For command metadata extraction
 import os
-from typing import Annotated
+from enum import Enum
+from typing import Annotated, Optional
 from pydantic import Field, ConfigDict
 import fastworkflow
 from fastworkflow.train.generate_synthetic import generate_diverse_utterances
 
 # For response generation
 from fastworkflow import CommandOutput, CommandResponse
-from ..retail_data import load_data 
+from ..retail_data import load_data
 from ..tools.cancel_pending_order import CancelPendingOrder
+
+
+class CancellationReason(str, Enum):
+    """Reason for order cancellation"""
+    NO_LONGER_NEEDED = "no longer needed"
+    ORDERED_BY_MISTAKE = "ordered by mistake"
 
 
 class Signature:
@@ -24,24 +31,14 @@ class Signature:
                 default="NOT_FOUND",
                 description="The order ID to cancel (must start with #)",
                 pattern=r"^(#[\w\d]+|NOT_FOUND)$",
-                examples=["#123", "#abc123", "#order456"],
-                json_schema_extra={
-                    "available_from": ["get_user_details"]
-                }
+                examples=["#123", "#abc123", "#order456"]
             )
         ]
 
-        reason: Annotated[
-            str,
-            Field(
-                default="NOT_FOUND",
-                description="Reason for cancellation",
-                json_schema_extra={
-                    "enum": ["no longer needed", "ordered by mistake", "NOT_FOUND"]
-                },
-                examples=["no longer needed", "ordered by mistake"]
-            )
-        ]
+        reason: CancellationReason = Field(
+            description="Reason for cancellation",
+            default="NOT_FOUND"
+        )
 
         model_config = ConfigDict(
             arbitrary_types_allowed=True,

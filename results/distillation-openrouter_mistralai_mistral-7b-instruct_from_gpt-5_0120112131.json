@@ -1,0 +1,17 @@
+[
+  {
+    "task_id": 0,
+    "reward": 0.0,
+    "info": {
+      "task_index": 0,
+      "skipped": true
+    },
+    "traj": [
+      {
+        "role": "system",
+        "content": "Task 0 skipped (already completed)"
+      }
+    ],
+    "trial": 0
+  }
+]

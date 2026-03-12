@@ -88,3 +88,14 @@ class RunConfig(BaseModel):
     shuffle: int = 0
     user_strategy: str = "llm"
     few_shot_displays_path: Optional[str] = None
+
+    # Distillation mode parameters
+    distillation_mode: bool = False
+    teacher_model: Optional[str] = "gpt-4o"
+    teacher_provider: Optional[str] = "openai"
+    insights_extractor_model: Optional[str] = "gpt-4o"
+    insights_extractor_provider: Optional[str] = "openai"
+    insights_output_path: Optional[str] = "insights/rules.json"
+    max_insights_per_task: int = 3
+    save_trajectories: bool = True
+    trajectories_output_dir: Optional[str] = "insights/runs"
